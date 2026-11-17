@@ -1,6 +1,8 @@
 package com.salon.catalog;
 
+import com.salon.booking.BookingRepository;
 import com.salon.common.DuplicateResourceException;
+import com.salon.common.InvalidOperationException;
 import com.salon.common.ResourceNotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -12,9 +14,11 @@ import java.util.List;
 public class ServiceCatalogService {
 
     private final SalonServiceRepository repository;
+    private final BookingRepository bookingRepository;
 
-    public ServiceCatalogService(SalonServiceRepository repository) {
+    public ServiceCatalogService(SalonServiceRepository repository, BookingRepository bookingRepository) {
         this.repository = repository;
+        this.bookingRepository = bookingRepository;
     }
 
     // ---- public ----
@@ -66,9 +70,15 @@ public class ServiceCatalogService {
         return AdminServiceResponse.from(repository.save(service));
     }
 
+    /** Blocked once any booking uses the service - deactivate it instead. */
     @Transactional
     public void delete(Long id) {
-        repository.delete(find(id));
+        SalonService service = find(id);
+        if (bookingRepository.existsByServiceId(id)) {
+            throw new InvalidOperationException(
+                    "This service has bookings and cannot be deleted. Deactivate it instead.");
+        }
+        repository.delete(service);
     }
 
     // ---- helpers ----

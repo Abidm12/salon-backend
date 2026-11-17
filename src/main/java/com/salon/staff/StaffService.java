@@ -1,6 +1,8 @@
 package com.salon.staff;
 
+import com.salon.booking.BookingRepository;
 import com.salon.common.DuplicateResourceException;
+import com.salon.common.InvalidOperationException;
 import com.salon.common.ResourceNotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -12,9 +14,11 @@ import java.util.List;
 public class StaffService {
 
     private final StaffRepository repository;
+    private final BookingRepository bookingRepository;
 
-    public StaffService(StaffRepository repository) {
+    public StaffService(StaffRepository repository, BookingRepository bookingRepository) {
         this.repository = repository;
+        this.bookingRepository = bookingRepository;
     }
 
     /** @param activeOnly when true, only active staff (handy for the booking-assignment dropdown) */
@@ -58,13 +62,15 @@ public class StaffService {
         return StaffResponse.from(repository.save(staff));
     }
 
-    /**
-     * Hard delete. Once bookings reference staff (Phase 5) this must be blocked for staff
-     * with bookings - deactivate instead.
-     */
+    /** Blocked once any booking is assigned to this staff member - deactivate them instead. */
     @Transactional
     public void delete(Long id) {
-        repository.delete(find(id));
+        Staff staff = find(id);
+        if (bookingRepository.existsByStaffId(id)) {
+            throw new InvalidOperationException(
+                    "This staff member has bookings and cannot be deleted. Deactivate them instead.");
+        }
+        repository.delete(staff);
     }
 
     // ---- helpers ----
