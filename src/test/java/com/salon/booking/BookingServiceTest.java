@@ -98,7 +98,14 @@ class BookingServiceTest {
         assertEquals("Short layers", saved.getValue().getCustomerNote());
         assertEquals(BookingStatus.PENDING, saved.getValue().getStatus());
         assertEquals(BookingStatus.PENDING, response.status());
-        verify(events).publishEvent(any(BookingNotification.class));
+        assertTrue(response.message().contains("team will reach out"));
+
+        ArgumentCaptor<BookingNotification> sent = ArgumentCaptor.forClass(BookingNotification.class);
+        verify(events).publishEvent(sent.capture());
+        assertEquals("Priya Sharma", sent.getValue().customerName());
+        assertEquals("919876543210", sent.getValue().customerPhone());
+        assertEquals("Haircut", sent.getValue().serviceName());
+        assertEquals("Short layers", sent.getValue().customerNote());
     }
 
     @Test
@@ -178,7 +185,7 @@ class BookingServiceTest {
 
         assertEquals(BookingStatus.APPROVED, pending.getStatus());
         assertEquals(rahul, pending.getStaff());
-        verify(events).publishEvent(any(BookingNotification.class));
+        verify(events, never()).publishEvent(any(Object.class));
     }
 
     @Test
@@ -216,7 +223,7 @@ class BookingServiceTest {
     // ---- reject / cancel / complete ----
 
     @Test
-    void rejectStoresTheReasonAndNotifiesTheCustomer() {
+    void rejectStoresTheReasonAsAnInternalNoteWithoutNotifying() {
         Booking pending = pending(10L, TOMORROW, LocalTime.of(17, 0));
         when(bookingRepository.findById(10L)).thenReturn(Optional.of(pending));
 
@@ -224,11 +231,14 @@ class BookingServiceTest {
 
         assertEquals(BookingStatus.REJECTED, pending.getStatus());
         assertEquals("5:00 PM is already booked", pending.getAdminNote());
+        verify(events, never()).publishEvent(any(Object.class));
+    }
 
-        ArgumentCaptor<BookingNotification> sent = ArgumentCaptor.forClass(BookingNotification.class);
-        verify(events).publishEvent(sent.capture());
-        assertEquals(BookingNotification.Type.REJECTED, sent.getValue().type());
-        assertEquals("5:00 PM is already booked", sent.getValue().reason());
+    @Test
+    void pendingCountComesFromTheRepository() {
+        when(bookingRepository.countByStatus(BookingStatus.PENDING)).thenReturn(3L);
+
+        assertEquals(3L, service.pendingCount());
     }
 
     @Test

@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Map;
 
 /** Admin-only (covered by the /api/admin/** rule in SecurityConfig). */
 @RestController
@@ -30,6 +31,12 @@ public class AdminBookingController {
             @RequestParam(required = false) BookingStatus status,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date) {
         return bookingService.list(status, date);
+    }
+
+    /** For the badge in the admin panel: {"pending": 3}. */
+    @GetMapping("/pending-count")
+    public Map<String, Long> pendingCount() {
+        return Map.of("pending", bookingService.pendingCount());
     }
 
     @GetMapping("/{id}")

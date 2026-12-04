@@ -3,16 +3,17 @@ package com.salon.notification;
 import java.time.LocalDate;
 import java.time.LocalTime;
 
-/** A message the customer should receive about their booking. Published as an event after the DB commit. */
+/**
+ * Tells the salon team that a new booking request is waiting for them.
+ * Published as an event after the DB commit. Customers are not messaged: they see a
+ * confirmation on the page and the team calls them.
+ */
 public record BookingNotification(
-        Type type,
         Long bookingId,
         String customerName,
         String customerPhone,
         String serviceName,
         LocalDate bookingDate,
         LocalTime bookingTime,
-        String reason
-) {
-    public enum Type { RECEIVED, APPROVED, REJECTED }
-}
+        String customerNote
+) {}

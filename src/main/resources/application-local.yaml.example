@@ -8,8 +8,20 @@
 jwt:
   secret: PASTE_BASE64_SECRET_HERE
 
+# To email the salon on each new booking: set app.notification.email.enabled to true and fill in the mail values.
+# Gmail: turn on 2-step verification, then create an App Password (do not use your normal password).
+# Leave enabled: false to just log new bookings.
+spring:
+  mail:
+    username: your-sending-address@gmail.com
+    password: GMAIL_APP_PASSWORD_HERE
+
 app:
   admin:
     email: admin@example.com
     password: CHANGE_ME
     full-name: Salon Admin
+  notification:
+    email:
+      enabled: false
+      to: salon-inbox@example.com

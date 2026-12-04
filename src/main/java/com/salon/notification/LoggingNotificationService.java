@@ -2,13 +2,18 @@ package com.salon.notification;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
 
 import java.time.format.DateTimeFormatter;
 import java.util.Locale;
 
-/** Stub: only logs the message that would be sent. The phone number is masked in the log. */
+/**
+ * Local-development fallback, active while app.notification.email.enabled is false (the default).
+ * It only logs what would be emailed; the customer's phone number is masked.
+ */
 @Component
+@ConditionalOnProperty(name = "app.notification.email.enabled", havingValue = "false", matchIfMissing = true)
 public class LoggingNotificationService implements NotificationService {
 
     private static final Logger log = LoggerFactory.getLogger(LoggingNotificationService.class);
@@ -17,19 +22,9 @@ public class LoggingNotificationService implements NotificationService {
 
     @Override
     public void send(BookingNotification n) {
-        log.info("[WhatsApp stub] booking #{} to {}: {}", n.bookingId(), mask(n.customerPhone()), compose(n));
-    }
-
-    static String compose(BookingNotification n) {
-        String when = n.serviceName() + " on " + n.bookingDate().format(DATE) + " at " + n.bookingTime().format(TIME);
-        return switch (n.type()) {
-            case RECEIVED -> "Hi " + n.customerName() + ", we received your request for " + when
-                    + ". The salon will confirm it shortly.";
-            case APPROVED -> "Hi " + n.customerName() + ", your " + when + " is confirmed. See you soon!";
-            case REJECTED -> "Hi " + n.customerName() + ", sorry, we could not confirm your " + when + "."
-                    + (n.reason() == null || n.reason().isBlank() ? "" : " " + n.reason().trim())
-                    + " Please book again for another time.";
-        };
+        log.info("[email disabled] New booking #{} from {} ({}): {} on {} at {}",
+                n.bookingId(), n.customerName(), mask(n.customerPhone()), n.serviceName(),
+                n.bookingDate().format(DATE), n.bookingTime().format(TIME));
     }
 
     private static String mask(String phone) {

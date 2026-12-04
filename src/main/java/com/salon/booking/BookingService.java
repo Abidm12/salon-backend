@@ -85,7 +85,7 @@ public class BookingService {
                 .build();
         booking = bookings.save(booking);
 
-        events.publishEvent(notification(BookingNotification.Type.RECEIVED, booking, null));
+        events.publishEvent(notification(booking));
         return new PublicBookingResponse(booking.getId(), booking.getStatus(), PublicBookingResponse.RECEIVED_MESSAGE);
     }
 
@@ -109,6 +109,11 @@ public class BookingService {
         return toResponse(find(id));
     }
 
+    /** Number of requests waiting for the admin, for the badge in the admin panel. */
+    public long pendingCount() {
+        return bookings.countByStatus(BookingStatus.PENDING);
+    }
+
     // ---- admin: actions ----
 
     /** Pending -> Approved. Optionally assigns staff; warns (409) if that staff member is already busy. */
@@ -129,11 +134,10 @@ public class BookingService {
         booking.setStatus(BookingStatus.APPROVED);
         bookings.save(booking);
 
-        events.publishEvent(notification(BookingNotification.Type.APPROVED, booking, null));
         return toResponse(booking);
     }
 
-    /** Pending -> Rejected. The reason is sent to the customer. */
+    /** Pending -> Rejected. The reason is saved as an internal note; the team calls the customer. */
     @Transactional
     public BookingResponse reject(Long id, RejectRequest request) {
         Booking booking = find(id);
@@ -144,7 +148,6 @@ public class BookingService {
         booking.setAdminNote(reason);
         bookings.save(booking);
 
-        events.publishEvent(notification(BookingNotification.Type.REJECTED, booking, reason));
         return toResponse(booking);
     }
 
@@ -300,9 +303,9 @@ public class BookingService {
         return start(a).isBefore(end(b)) && start(b).isBefore(end(a));
     }
 
-    private static BookingNotification notification(BookingNotification.Type type, Booking b, String reason) {
-        return new BookingNotification(type, b.getId(), b.getCustomerName(), b.getCustomerPhone(),
-                b.getService().getName(), b.getBookingDate(), b.getBookingTime(), reason);
+    private static BookingNotification notification(Booking b) {
+        return new BookingNotification(b.getId(), b.getCustomerName(), b.getCustomerPhone(),
+                b.getService().getName(), b.getBookingDate(), b.getBookingTime(), b.getCustomerNote());
     }
 
     /** Keeps the last 10 digits and adds the country code: "+91 98765-43210" becomes "919876543210". */

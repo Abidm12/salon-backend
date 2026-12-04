@@ -46,7 +46,7 @@ public class Booking {
     @Column(name = "customer_name", nullable = false, length = 120)
     private String customerName;
 
-    /** Normalized to 91XXXXXXXXXX (country code + 10 digits), ready for WhatsApp. */
+    /** Normalized to 91XXXXXXXXXX (country code + 10 digits), so the team can call or message it directly. */
     @Column(name = "customer_phone", nullable = false, length = 12)
     private String customerPhone;
 

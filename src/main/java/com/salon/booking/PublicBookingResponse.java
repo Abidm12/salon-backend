@@ -4,5 +4,5 @@ package com.salon.booking;
 public record PublicBookingResponse(Long id, BookingStatus status, String message) {
 
     static final String RECEIVED_MESSAGE =
-            "Request received. This is your preferred time - the salon will confirm it on WhatsApp.";
+            "Thank you! Your booking request has been received. Our team will reach out to you soon to confirm it.";
 }

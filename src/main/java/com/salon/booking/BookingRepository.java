@@ -37,4 +37,6 @@ public interface BookingRepository extends JpaRepository<Booking, Long> {
     boolean existsByServiceId(Long serviceId);
 
     boolean existsByStaffId(Long staffId);
+
+    long countByStatus(BookingStatus status);
 }
