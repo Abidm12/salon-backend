@@ -267,7 +267,21 @@ class BookingServiceTest {
         Booking pending = pending(10L, TOMORROW, LocalTime.of(17, 0));
         when(bookingRepository.findById(10L)).thenReturn(Optional.of(pending));
 
-        assertThrows(InvalidOperationException.class, () -> service.complete(10L));
+        assertThrows(InvalidOperationException.class,
+                () -> service.complete(10L, new CompleteRequest(new BigDecimal("300.00"))));
+        assertNull(pending.getActualAmount());
+    }
+
+    @Test
+    void completeRecordsTheActualAmount() {
+        Booking approved = approved(10L, TOMORROW, LocalTime.of(17, 0), rahul);
+        when(bookingRepository.findById(10L)).thenReturn(Optional.of(approved));
+
+        BookingResponse response = service.complete(10L, new CompleteRequest(new BigDecimal("250.00")));
+
+        assertEquals(BookingStatus.COMPLETED, approved.getStatus());
+        assertEquals(new BigDecimal("250.00"), approved.getActualAmount());
+        assertEquals(new BigDecimal("250.00"), response.actualAmount());
     }
 
     // ---- helpers ----

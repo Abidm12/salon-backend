@@ -36,6 +36,10 @@ public interface BookingRepository extends JpaRepository<Booking, Long> {
 
     boolean existsByServiceId(Long serviceId);
 
+    /** Used by the dashboard: bookings with a status in a date range (inclusive), service loaded. */
+    @EntityGraph(attributePaths = {"service"})
+    List<Booking> findByStatusAndBookingDateBetween(BookingStatus status, LocalDate from, LocalDate to);
+
     boolean existsByStaffId(Long staffId);
 
     long countByStatus(BookingStatus status);

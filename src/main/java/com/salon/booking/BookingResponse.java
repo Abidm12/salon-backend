@@ -2,6 +2,7 @@ package com.salon.booking;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 
+import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -26,6 +27,7 @@ public record BookingResponse(
         @JsonFormat(pattern = "HH:mm") LocalTime endTime,
         String customerNote,
         BookingStatus status,
+        BigDecimal actualAmount,
         String adminNote,
         CancelledBy cancelledBy,
         int clashCount,
@@ -41,7 +43,7 @@ public record BookingResponse(
                 b.getStaff() == null ? null : b.getStaff().getId(),
                 b.getStaff() == null ? null : b.getStaff().getFullName(),
                 b.getBookingDate(), b.getBookingTime(), end,
-                b.getCustomerNote(), b.getStatus(), b.getAdminNote(), b.getCancelledBy(),
+                b.getCustomerNote(), b.getStatus(), b.getActualAmount(), b.getAdminNote(), b.getCancelledBy(),
                 clashCount, b.getCreatedAt(), b.getUpdatedAt());
     }
 }

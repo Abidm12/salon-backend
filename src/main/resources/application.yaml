@@ -48,19 +48,19 @@ app:
   notification:
     email:
       # false = just log new bookings (local dev). true = email the salon on every new booking.
-      enabled: ${NOTIFY_EMAIL_ENABLED:true}
+      enabled: ${NOTIFY_EMAIL_ENABLED:false}
       from: ${spring.mail.username:}
       # Salon address(es) that receive new-booking emails, comma-separated
       to: ${NOTIFY_EMAIL_TO:}
   booking:
-    # Placeholder hours - replace with the salon's real ones.
+    # Salon hours: open 11:00 to 20:00, closed on Tuesdays.
     # Slots start at open-time and repeat every slot-minutes; the last slot must end by close-time.
-    open-time: "10:00"
-    close-time: "21:00"
+    open-time: "11:00"
+    close-time: "20:00"
     slot-minutes: 30
     timezone: Asia/Kolkata
-    # Weekly off day(s), e.g. closed-days: SUNDAY (comma-separated for more than one)
-    # closed-days: SUNDAY
+    # Weekly off day(s), comma-separated for more than one, e.g. closed-days: TUESDAY,WEDNESDAY
+    closed-days: TUESDAY
     max-advance-days: 30
     # Anti-spam: max booking submissions per client IP within the window
     rate-limit-max: 5

@@ -12,7 +12,6 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.time.LocalDate;
 import java.util.List;
-import java.util.Map;
 
 /** Admin-only (covered by the /api/admin/** rule in SecurityConfig). */
 @RestController
@@ -35,8 +34,8 @@ public class AdminBookingController {
 
     /** For the badge in the admin panel: {"pending": 3}. */
     @GetMapping("/pending-count")
-    public Map<String, Long> pendingCount() {
-        return Map.of("pending", bookingService.pendingCount());
+    public PendingCountResponse pendingCount() {
+        return new PendingCountResponse(bookingService.pendingCount());
     }
 
     @GetMapping("/{id}")
@@ -63,9 +62,10 @@ public class AdminBookingController {
         return bookingService.assignStaff(id, request);
     }
 
+    /** Body: {"actualAmount": 450.00}. The admin panel pre-fills it with the service price. */
     @PatchMapping("/{id}/complete")
-    public BookingResponse complete(@PathVariable Long id) {
-        return bookingService.complete(id);
+    public BookingResponse complete(@PathVariable Long id, @Valid @RequestBody CompleteRequest request) {
+        return bookingService.complete(id, request);
     }
 
     @PatchMapping("/{id}/no-show")

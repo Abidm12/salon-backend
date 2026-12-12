@@ -168,9 +168,16 @@ public class BookingService {
         return toResponse(booking);
     }
 
+    /** Approved -> Completed. Records what the customer actually paid, which feeds the dashboard revenue. */
     @Transactional
-    public BookingResponse complete(Long id) {
-        return moveTo(id, "complete", BookingStatus.COMPLETED, BookingStatus.APPROVED);
+    public BookingResponse complete(Long id, CompleteRequest request) {
+        Booking booking = find(id);
+        requireStatus(booking, "complete", BookingStatus.APPROVED);
+
+        booking.setStatus(BookingStatus.COMPLETED);
+        booking.setActualAmount(request.actualAmount());
+        bookings.save(booking);
+        return toResponse(booking);
     }
 
     @Transactional

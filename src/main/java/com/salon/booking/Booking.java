@@ -22,6 +22,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalTime;
@@ -71,6 +72,10 @@ public class Booking {
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
     private BookingStatus status;
+
+    /** What the customer actually paid, entered by the admin when the booking is marked Completed. */
+    @Column(name = "actual_amount", precision = 10, scale = 2)
+    private BigDecimal actualAmount;
 
     /** Reject or cancel reason written by the admin. */
     @Column(name = "admin_note", length = 500)
